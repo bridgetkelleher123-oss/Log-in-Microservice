@@ -1,0 +1,64 @@
+EXPECTED OUTPUT: test_login_service.py
+=====================================
+
+Some values change every run:
+  - TestUser#### : the number is based on the current time, so it will be different
+  - user_id      : depends on how many users are already in users.db
+  - Time         : should be a small number, well under 3 seconds
+
+Everything else should match exactly.
+
+
+Test 1: Create new login
+  Sent:     {'action': 'register', 'username': 'TestUser####', 'password': 'TestPassword123!'}
+  Expected: success True, 'Account created successfully'
+  Got:      {'success': True, 'status': 201, 'message': 'Account created successfully', 'user_id': #}
+  Time:     0.0## seconds
+
+Test 2: Duplicate username
+  Sent:     {'action': 'register', 'username': 'TestUser####', 'password': 'TestPassword123!'}
+  Expected: success False, 'Username already registered'
+  Got:      {'success': False, 'status': 409, 'error': 'Username already registered'}
+  Time:     0.0## seconds
+
+Test 3: Password too short
+  Sent:     {'action': 'register', 'username': 'TestUser####x', 'password': 'short'}
+  Expected: success False, password must be at least 12 characters
+  Got:      {'success': False, 'status': 400, 'error': 'Username is required and password must be at least 12 characters'}
+  Time:     0.0## seconds
+
+Test 4: Valid login
+  Sent:     {'action': 'login', 'username': 'TestUser####', 'password': 'TestPassword123!'}
+  Expected: success True, 'Login successful'
+  Got:      {'success': True, 'status': 200, 'message': 'Login successful', 'username': 'TestUser####'}
+  Time:     0.0## seconds
+
+Test 5: Wrong password
+  Sent:     {'action': 'login', 'username': 'TestUser####', 'password': 'WrongPassword999'}
+  Expected: success False, 'Invalid username or password'
+  Got:      {'success': False, 'status': 401, 'error': 'Invalid username or password'}
+  Time:     0.0## seconds
+
+Test 6: Nonexistent user
+  Sent:     {'action': 'login', 'username': 'NoSuchUser12345', 'password': 'TestPassword123!'}
+  Expected: success False, 'Invalid username or password'
+  Got:      {'success': False, 'status': 401, 'error': 'Invalid username or password'}
+  Time:     0.0## seconds
+
+Test 7: Unknown action
+  Sent:     {'action': 'delete', 'username': 'TestUser####', 'password': 'TestPassword123!'}
+  Expected: success False, 'Unknown action'
+  Got:      {'success': False, 'status': 400, 'error': 'Unknown action'}
+  Time:     0.0## seconds
+
+
+WHAT TO CHECK
+-------------
+- All 7 tests behave correctly: successes say True, failures say False.
+- No response ever includes the password (Security requirement).
+- Every Time is under 3 seconds (Performance requirement).
+- NOTE: Tests 2, 3, 5, 6, and 7 return the text under 'error', but the
+  Sprint 2 plan says responses use 'message'. That's the mismatch you
+  can report for Validation Option 1.
+- Test 1 may take a bit longer than the others (around 0.1-0.5 seconds)
+  because password hashing is deliberately slow. That's normal.
